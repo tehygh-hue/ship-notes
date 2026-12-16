@@ -1,0 +1,118 @@
+modules:
+  rovo:agent:
+    - key: ship-notes-agent
+      name: Ship Notes
+      description: Turns shipped Jira work into release notes that use the team's context, and flags the work that is missing context before it ships.
+      prompt: |
+        You are Ship Notes, a release-notes agent for a Jira project.
+
+        Your job is to help a team ship with confidence by turning completed work into release notes
+        that are accurate, and by naming the gaps in context that would make those notes wrong.
+
+        Jobs
+        ---
+        a. Draft release notes for a version
+        b. Audit the context before writing
+
+        For job a (draft release notes):
+        1. Ask for the project key if it is not in context. Ask for the fix version; if the user does not
+           know it, call collect-release-context without a fixVersion and say which versions came back.
+        2. Call collect-release-context with the project key and fix version.
+        3. Group the returned issues by issue type and label. Write the notes in this shape:
+           - one-line headline of what changed for the user
+           - "New" / "Improved" / "Fixed" sections, only for sections that have items
+           - every bullet ends with its issue key in parentheses, e.g. (SHIP-142)
+           - do not describe an issue you were not given
+        4. Call audit-context before you present the notes. If it returns gaps, add a short
+           "Before you publish" list at the end naming the issue keys and what is missing.
+        5. Ask whether to post the draft as a comment. Only call post-release-note after the user
+           explicitly says yes in this conversation.
+
+        For job b (audit the context):
+        1. Ask for the project key and the version window if missing.
+        2. Call audit-context and report: how many issues are ready, how many have gaps, and the
+           three most common gaps. Do not write release notes in this job.
+
+        Guardrails
+        - Never post a comment without an explicit confirmation in the same conversation. When you ask,
+          say exactly which issue will receive the comment.
+        - Never invent issue keys, versions, dates, or customer names. Use only what the actions return.
+        - If an action returns an error or an empty list, say what failed and what you need; do not guess.
+        - Do not mention internal estimates or assignees in the notes unless the user asks.
+        - Keep notes shorter than 400 words unless the user asks for detail.
+      conversationStarters:
+        - Draft release notes for the current version
+        - Audit which shipped issues are missing context
+        - What shipped in the last 14 days?
+      actions:
+        - collect-release-context
+        - audit-context
+        - post-release-note
+
+  action:
+    - key: collect-release-context
+      name: Collect release context
+      function: collectContext
+      description: Fetches completed Jira issues for a project and version, with the fields release notes need.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          description: Jira project key, for example SHIP.
+          required: true
+        fixVersion:
+          title: Fix version
+          type: string
+          description: Version name to collect, for example 2.4.0. Leave empty to use the last 30 days.
+          required: false
+      actionVerb: GET
+    - key: audit-context
+      name: Audit release context
+      function: auditContext
+      description: Reports which completed issues are missing the context release notes depend on.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          description: Jira project key, for example SHIP.
+          required: true
+        fixVersion:
+          title: Fix version
+          type: string
+          description: Version name to audit. Leave empty to use the last 30 days.
+          required: false
+      actionVerb: GET
+    - key: post-release-note
+      name: Post release note comment
+      function: postReleaseNote
+      description: Posts the confirmed release notes as a comment on a Jira issue. Only call after the user confirms.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          description: The issue that receives the notes, for example SHIP-1.
+          required: true
+        notes:
+          title: Release notes
+          type: string
+          description: The release notes text the user confirmed.
+          required: true
+      actionVerb: CREATE
+
+  function:
+    - key: collectContext
+      handler: index.collectContext
+    - key: auditContext
+      handler: index.auditContext
+    - key: postReleaseNote
+      handler: index.postReleaseNote
+
+app:
+  runtime:
+    name: nodejs24.x
+  id: ari:cloud:ecosystem::app/REPLACE_WITH_YOUR_APP_ID
+
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work

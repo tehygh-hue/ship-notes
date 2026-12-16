@@ -1,0 +1,14 @@
+{
+  "name": "ship-notes",
+  "version": "1.0.0",
+  "description": "Release notes agent for Jira (Codegeist 2026)",
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/core.test.mjs",
+    "lint": "node --check src/index.js && node --check src/core.js"
+  },
+  "dependencies": {
+    "@forge/api": "^5.0.0"
+  },
+  "devDependencies": {}
+}
