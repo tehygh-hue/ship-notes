@@ -12,7 +12,7 @@
 | Bonus prizes | Best Agents - Rovo/Assignable agents |
 | Built with | Atlassian Forge, Rovo (`rovo:agent`), Jira REST API v3, Node.js 24 runtime, JavaScript |
 | Repo | https://github.com/tehygh-hue/ship-notes (public, MIT) |
-| Demo video | (public YouTube link — to be filled after upload) |
+| Demo video | https://youtu.be/gLhBUPeGd9U (public, 2:01, channel tehygh labs) |
 | Installation link | see `INSTALL_LINK.md` in the repo (Forge Developer console → Distribution → Jira, production v2.2.0) |
 | App ID | `60ad3e9c-fb48-48fc-8acd-9801ab9b7417` |
 | Screenshots | `docs/screenshots/01-jira-issues.png` … `05-agent-audit.png` (captured from the live demo site on 2026-12-18) |

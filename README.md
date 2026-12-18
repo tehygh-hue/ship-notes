@@ -6,6 +6,7 @@ Codegeist 2026 (Atlassian) 출품작. Forge `rovo:agent` + `action` 3개.
 > 앱 ID `ari:cloud:ecosystem::app/60ad3e9c-fb48-48fc-8acd-9801ab9b7417` · 개발자 공간 `tehygh-labs`
 > 설치 링크(심사위원용): [Distribution install link](INSTALL_LINK.md) 파일 참고 — Developer console → Distribution → Installation link (Jira).
 > 단위 테스트 11/11 통과(`npm test`), `forge lint` 0건, `forge deploy` 성공.
+> 데모 영상(공개, 2:01): https://youtu.be/gLhBUPeGd9U (채널 tehygh labs — 실제 데모 사이트 스크린샷 + 영어 내레이션으로 구성)
 
 ![Ship Notes agent auditing context in Jira](docs/screenshots/05-agent-audit.png)
 
