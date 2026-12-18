@@ -7,6 +7,7 @@ Codegeist 2026 (Atlassian) 출품작. Forge `rovo:agent` + `action` 3개.
 > 설치 링크(심사위원용): [Distribution install link](INSTALL_LINK.md) 파일 참고 — Developer console → Distribution → Installation link (Jira).
 > 단위 테스트 11/11 통과(`npm test`), `forge lint` 0건, `forge deploy` 성공.
 > 데모 영상(공개, 2:01): https://youtu.be/gLhBUPeGd9U (채널 tehygh labs — 실제 데모 사이트 스크린샷 + 영어 내레이션으로 구성)
+> **Devpost 최종 제출 완료 (2026-12-18)**: https://devpost.com/software/ship-notes — 카테고리 Apps for Software Teams, 보너스 Best Agents - Rovo/Assignable agents
 
 ![Ship Notes agent auditing context in Jira](docs/screenshots/05-agent-audit.png)
 
