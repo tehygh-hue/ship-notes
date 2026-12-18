@@ -2,7 +2,8 @@ modules:
   rovo:agent:
     - key: ship-notes-agent
       name: Ship Notes
-      description: Turns shipped Jira work into release notes that use the team's context, and flags the work that is missing context before it ships.
+      description: Turns shipped Jira work into release notes that use the team's
+        context, and flags the work that is missing context before it ships.
       prompt: |
         You are Ship Notes, a release-notes agent for a Jira project.
 
@@ -53,7 +54,8 @@ modules:
     - key: collect-release-context
       name: Collect release context
       function: collectContext
-      description: Fetches completed Jira issues for a project and version, with the fields release notes need.
+      description: Fetches completed Jira issues for a project and version, with the
+        fields release notes need.
       inputs:
         projectKey:
           title: Project key
@@ -63,13 +65,15 @@ modules:
         fixVersion:
           title: Fix version
           type: string
-          description: Version name to collect, for example 2.4.0. Leave empty to use the last 30 days.
+          description: Version name to collect, for example 2.4.0. Leave empty to use the
+            last 30 days.
           required: false
       actionVerb: GET
     - key: audit-context
       name: Audit release context
       function: auditContext
-      description: Reports which completed issues are missing the context release notes depend on.
+      description: Reports which completed issues are missing the context release
+        notes depend on.
       inputs:
         projectKey:
           title: Project key
@@ -85,7 +89,8 @@ modules:
     - key: post-release-note
       name: Post release note comment
       function: postReleaseNote
-      description: Posts the confirmed release notes as a comment on a Jira issue. Only call after the user confirms.
+      description: Posts the confirmed release notes as a comment on a Jira issue.
+        Only call after the user confirms.
       inputs:
         issueKey:
           title: Issue key
@@ -110,7 +115,7 @@ modules:
 app:
   runtime:
     name: nodejs24.x
-  id: ari:cloud:ecosystem::app/REPLACE_WITH_YOUR_APP_ID
+  id: ari:cloud:ecosystem::app/60ad3e9c-fb48-48fc-8acd-9801ab9b7417
 
 permissions:
   scopes:

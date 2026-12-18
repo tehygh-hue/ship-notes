@@ -109,24 +109,41 @@ export function audit(issues = []) {
   };
 }
 
-/** 노트 텍스트를 Jira 댓글용 ADF로. 제목(#), 불릿(- ), 빈 줄만 지원하는 최소 변환. */
+/** 한 줄 안의 **굵게** 표시를 ADF text 노드(strong mark)로 바꾼다. */
+function inlineNodes(text) {
+  const nodes = [];
+  for (const part of String(text).split(/(\*\*[^*]+\*\*)/g)) {
+    if (!part) continue;
+    if (part.length > 4 && part.startsWith("**") && part.endsWith("**")) {
+      nodes.push({ type: "text", text: part.slice(2, -2), marks: [{ type: "strong" }] });
+    } else {
+      nodes.push({ type: "text", text: part });
+    }
+  }
+  return nodes;
+}
+
+/** 노트 텍스트를 Jira 댓글용 ADF로. 제목(#), 불릿(- / *), **굵게**, 구분선(---), 빈 줄을 지원한다. */
 export function toAdf(text) {
   const content = [];
   for (const line of String(text ?? "").split("\n")) {
     const trimmed = line.trim();
     if (!trimmed) continue;
-    if (trimmed.startsWith("#")) {
-      content.push({ type: "heading", attrs: { level: 3 }, content: [{ type: "text", text: trimmed.replace(/^#+\s*/, "") }] });
+    if (/^(-{3,}|\*{3,})$/.test(trimmed)) {
+      content.push({ type: "rule" });
+    } else if (/^#{1,6}\s+/.test(trimmed)) {
+      const level = Math.min(6, trimmed.match(/^#+/)[0].length);
+      content.push({ type: "heading", attrs: { level }, content: inlineNodes(trimmed.replace(/^#+\s*/, "")) });
     } else if (/^[-*]\s+/.test(trimmed)) {
       content.push({
         type: "bulletList",
         content: [{
           type: "listItem",
-          content: [{ type: "paragraph", content: [{ type: "text", text: trimmed.replace(/^[-*]\s+/, "") }] }],
+          content: [{ type: "paragraph", content: inlineNodes(trimmed.replace(/^[-*]\s+/, "")) }],
         }],
       });
     } else {
-      content.push({ type: "paragraph", content: [{ type: "text", text: trimmed }] });
+      content.push({ type: "paragraph", content: inlineNodes(trimmed) });
     }
   }
   // 연속된 bulletList는 하나로 합친다(ADF 규칙).

@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { route } from "@forge/api";
 
 import { buildJql, summarizeIssue, isVagueSummary, findContextGaps, audit, toAdf, draftSkeleton } from "../src/core.js";
 
@@ -31,6 +32,16 @@ test("buildJql falls back to a day window", () => {
 
 test("buildJql rejects a suspicious project key", () => {
   assert.throws(() => buildJql({ projectKey: 'SHIP" OR project = "X' }), /projectKey/);
+});
+
+test("the Jira search route puts jql in the query slot, not the path", () => {
+  const jql = buildJql({ projectKey: "SHIP", fixVersion: "2.4.0" });
+  const r = route`/rest/api/3/search/jql?jql=${jql}&fields=${["summary", "issuetype"].join(",")}&maxResults=100`;
+  assert.match(r.value, /^\/rest\/api\/3\/search\/jql\?jql=/);
+  assert.match(r.value, /fixVersion%20%3D%20%222\.4\.0%22/);
+  assert.match(r.value, /fields=summary%2Cissuetype&maxResults=100$/);
+  // The old form interpolated the whole URL into a path slot, which `route` rejects.
+  assert.throws(() => route`${"/rest/api/3/search/jql?jql=" + encodeURIComponent(jql)}`, /path manipulation/);
 });
 
 test("summarizeIssue keeps only release-note fields", () => {
@@ -77,6 +88,17 @@ test("toAdf merges consecutive bullets and keeps headings", () => {
   assert.equal(adf.content[1].type, "bulletList");
   assert.equal(adf.content[1].content.length, 2);
   assert.equal(adf.content[2].type, "paragraph");
+});
+
+test("toAdf renders the markdown the agent actually writes", () => {
+  const adf = toAdf("### Release Notes\n**Improved**\n- Fixed **SHIP-5** wording (SHIP-5)\n---\nDone.");
+  assert.equal(adf.content[0].attrs.level, 3);
+  assert.deepEqual(adf.content[1], { type: "paragraph", content: [{ type: "text", text: "Improved", marks: [{ type: "strong" }] }] });
+  const item = adf.content[2].content[0].content[0].content;
+  assert.equal(item[0].text, "Fixed ");
+  assert.deepEqual(item[1], { type: "text", text: "SHIP-5", marks: [{ type: "strong" }] });
+  assert.equal(adf.content[3].type, "rule");
+  assert.equal(adf.content[4].type, "paragraph");
 });
 
 test("draftSkeleton groups by type and keeps issue keys", () => {

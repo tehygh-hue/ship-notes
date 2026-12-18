@@ -30,8 +30,11 @@ function resolveArgs(payload = {}) {
 
 async function searchIssues({ projectKey, fixVersion }) {
   const jql = buildJql({ projectKey, fixVersion });
-  const path = `/rest/api/3/search/jql?jql=${encodeURIComponent(jql)}&fields=${FIELDS.join(",")}&maxResults=100`;
-  const response = await api.asApp().requestJira(route`${path}`);
+  // Every variable sits in a query slot of the route template: Forge's `route` tag rejects
+  // slashes inside a path interpolation ("Disallowing path manipulation attempt") and
+  // URL-encodes query interpolations for us.
+  const searchRoute = route`/rest/api/3/search/jql?jql=${jql}&fields=${FIELDS.join(",")}&maxResults=100`;
+  const response = await api.asApp().requestJira(searchRoute);
   if (!response.ok) {
     const body = await response.text();
     throw new Error(`Jira search failed (${response.status}): ${body.slice(0, 300)}`);
@@ -77,7 +80,7 @@ export async function auditContext(payload) {
   }
 }
 
-export async function postReleaseNote(payload) {
+export async function postReleaseNote(payload, context) {
   const issueKey = payload?.issueKey;
   const notes = payload?.notes;
   if (!issueKey || !/^[A-Z][A-Z0-9_]+-\d+$/.test(issueKey)) {
@@ -100,7 +103,13 @@ export async function postReleaseNote(payload) {
       return { error: `Comment failed (${response.status}): ${body.slice(0, 300)}` };
     }
     const data = await response.json();
-    return { posted: true, issueKey, commentId: data.id ?? null, url: `https://your-site.atlassian.net/browse/${issueKey}` };
+    const siteUrl = typeof context?.siteUrl === "string" ? context.siteUrl.replace(/\/$/, "") : null;
+    return {
+      posted: true,
+      issueKey,
+      commentId: data.id ?? null,
+      ...(siteUrl ? { url: `${siteUrl}/browse/${issueKey}` } : {}),
+    };
   } catch (error) {
     return { error: String(error.message ?? error) };
   }

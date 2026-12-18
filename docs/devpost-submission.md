@@ -11,9 +11,25 @@
 | Category | Apps for Software Teams |
 | Bonus prizes | Best Agents - Rovo/Assignable agents |
 | Built with | Atlassian Forge, Rovo (`rovo:agent`), Jira REST API v3, Node.js 24 runtime, JavaScript |
-| Repo / pinned commit | (public repository + commit hash to be filled after push) |
-| Demo video | (public YouTube link to be filled) |
-| Installation link | (developer console → Distribution → share link, after `forge deploy`) |
+| Repo | https://github.com/tehygh-hue/ship-notes (public, MIT) |
+| Demo video | (public YouTube link — to be filled after upload) |
+| Installation link | see `INSTALL_LINK.md` in the repo (Forge Developer console → Distribution → Jira, production v2.2.0) |
+| App ID | `60ad3e9c-fb48-48fc-8acd-9801ab9b7417` |
+| Screenshots | `docs/screenshots/01-jira-issues.png` … `05-agent-audit.png` (captured from the live demo site on 2026-12-18) |
+
+## Bonus prize write-up — Best Agents (Rovo/Assignable agents)
+
+The submission is a Forge app whose core module is `rovo:agent` (key `ship-notes-agent`). The agent's three
+`action` modules (`collect-release-context`, `audit-context`, `post-release-note`) run as Forge functions and are
+invoked by Rovo in Jira. Rovo lists "Ship Notes" among its agents with the conversation starters from the manifest,
+and every write (`post-release-note`) goes through Rovo's approval card before the comment is created.
+
+## Verified live run (2026-12-18, demo site one-atlas-a8n2h.atlassian.net, project SHIP, version 2.4.0)
+
+- Audit of version 2.4.0: total 6, ready 4, with gaps 2 — `vague-summary` SHIP-4 ("Fix bug"), `possible-duplicate` SHIP-5/SHIP-1.
+- Draft for 2.4.0: New / Improved / Fixed sections, every bullet ends with its issue key, followed by a "Before you publish" list and a question naming the target issue.
+- "Post the notes to SHIP-6." → Rovo approval card → Confirm selected → comment authored by **Ship Notes** with ADF heading, bold marks, bullet lists and a rule.
+- `npm test`: 11/11 passing; `forge lint`: no issues; `forge deploy -e production`: v2.2.0.
 
 ## Inspiration
 
